@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Stakeholder Communication Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0515;
+            --panel-bg: rgba(255, 255, 255, 0.04);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #e0e0e0;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --accent-color: #ffb3b3;
+            --brand-color: #500000;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at top, #0f0515 0%, #1a0a1a 30%, #2d1b2e 70%, #0f0515 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .main-title {
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff, var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-subtitle {
+            font-size: 18px;
+            color: var(--text-muted);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeInUp 0.5s; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scenario-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .scenario-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .scenario-card:hover {
+            transform: translateY(-5px);
+            background: rgba(80, 0, 0, 0.3);
+            border-color: var(--accent-color);
+        }
+        .scenario-card h3 { color: var(--accent-color); margin-bottom: 0.5rem; }
+
+        .phase-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(80, 0, 0, 0.2);
+            border-radius: 16px;
+        }
+        .phase-title { font-size: 1.5rem; font-weight: 600; color: #fff; }
+        .phase-description { color: var(--text-muted); }
+
+        .progress-bar-container {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 2rem;
+        }
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--success-color);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .stakeholder-focus-card {
+            background: var(--panel-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+        }
+        .stakeholder-info {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .stakeholder-info h3 {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+        }
+        .stakeholder-info p {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .choice-option {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+        .choice-option:hover {
+            border-color: var(--accent-color);
+            background: rgba(80, 0, 0, 0.3);
+        }
+        .choice-option.correct {
+            border-color: var(--success-color);
+            background: rgba(46, 204, 113, 0.1);
+        }
+        .choice-option.incorrect {
+            border-color: var(--error-color);
+            background: rgba(231, 76, 60, 0.1);
+        }
+        .choice-option.disabled {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .btn {
+            padding: 12px 25px; border: none; border-radius: 10px; cursor: pointer;
+            font-weight: 600; font-size: 14px; transition: all 0.3s ease;
+            width: 100%;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #2ecc71, #27ae60); color: white;
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .results-panel { display: none; }
+        .results-panel.show { display: block; }
+        
+        .feedback-section { background: rgba(255, 255, 255, 0.04); border-radius: 14px; padding: 20px; text-align: center; }
+        .feedback-title { font-size: 1.5rem; font-weight: 600; color: var(--accent-color); margin-bottom: 12px; }
+        .final-score { font-size: 3rem; font-weight: 700; color: var(--success-color); margin-bottom: 1rem; }
+        .next-step-section { text-align: center; margin-top: 30px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header-section">
+            <h1 class="main-title">Multi-Stakeholder Communication Planner</h1>
+            <p class="main-subtitle">Aligning Messages for Maximum Impact</p>
+        </header>
+
+        <div id="main-view">
+            <div id="intro" class="tab-content active">
+                <h2 style="color: #ffb3b3; margin-bottom: 10px; text-align: center;">Welcome!</h2>
+                <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px;">Select a scenario to practice your communication planning.</p>
+                <div class="scenario-selection-grid"></div>
+            </div>
+
+            <div id="scenario" class="tab-content">
+                <!-- Scenario content will be injected here -->
+            </div>
+
+            <div id="results" class="tab-content results-panel">
+                <div class="phase-header" style="text-align:center;">
+                    <h2 class="phase-title">Plan Debrief</h2>
+                </div>
+                <div class="feedback-section">
+                    <h3 class="feedback-title" id="final-title">Great Effort!</h3>
+                    <p>Your overall effectiveness score is:</p>
+                    <div class="final-score" id="final-score-value">--</div>
+                    <div id="final-feedback" style="text-align: left;"></div>
+                </div>
+                <div class="next-step-section">
+                    <button class="btn btn-secondary" id="backToMenuBtn">Back to Scenarios</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const scenarioContainer = document.getElementById('scenario');
+            const introContainer = document.getElementById('intro');
+            const resultsContainer = document.getElementById('results');
+
+            let totalScore;
+            let currentScenario;
+            let currentStakeholderIndex;
+            let userChoices = [];
+
+            const scenarios = [
+                 {
+                    title: "Team Performance Improvement Initiative",
+                    situation: "Communicate a new performance improvement plan to team members, peer supervisors, and your own leadership.",
+                    stakeholders: [
+                        { 
+                            name: "Team Members", 
+                            needs: "Clarity on expectations, support, and opportunities.",
+                            choices: [
+                                { text: "Focus on the new requirements and the consequences for non-compliance.", score: 20 },
+                                { text: "Emphasize the development opportunities and the support systems in place to help you succeed.", score: 100 },
+                                { text: "Provide only the high-level strategic goals without practical details.", score: 40 }
+                            ]
+                        },
+                        { 
+                            name: "Peer Leaders", 
+                            needs: "Coordination info and resource sharing plans.",
+                            choices: [
+                                { text: "Ask for their help without offering any reciprocal support for their teams.", score: 30 },
+                                { text: "Focus on establishing clear coordination points and how this plan supports mutual success.", score: 100 },
+                                { text: "Send them the same internal memo you sent your team.", score: 60 }
+                            ]
+                        },
+                        { 
+                            name: "Leadership", 
+                            needs: "Strategic rationale and resource requirements.",
+                            choices: [
+                                { text: "Present the plan with a focus on strategic alignment, resource needs, and expected ROI.", score: 100 },
+                                { text: "Focus heavily on the day-to-day operational details and staff concerns.", score: 50 },
+                                { text: "Provide a brief, high-level overview with no specific data or resource requests.", score: 30 }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "Resource Coordination and Priority Alignment",
+                    situation: "Coordinate resource allocation and align priorities for a critical project across multiple departments.",
+                    stakeholders: [
+                        { 
+                            name: "Budget Managers", 
+                            needs: "Strategic justification and specific requirements.",
+                            choices: [
+                                { text: "Present a detailed budget request with clear links to strategic outcomes and ROI.", score: 100 },
+                                { text: "Demand the resources based on the authority of your project sponsor.", score: 30 },
+                                { text: "Explain the project's importance in general terms without specific data.", score: 50 }
+                            ]
+                        },
+                        { 
+                            name: "Operational Staff", 
+                            needs: "Practical implications and workflow impacts.",
+                            choices: [
+                                { text: "Focus on how the changes will make their daily work easier and more effective in the long run.", score: 100 },
+                                { text: "Announce the new workflow without explaining the rationale or asking for input.", score: 20 },
+                                { text: "Tell them that leadership has mandated these changes.", score: 40 }
+                            ]
+                        },
+                        { 
+                            name: "Peer Leaders", 
+                            needs: "Coordination processes and mutual support arrangements.",
+                            choices: [
+                                { text: "Propose a clear coordination plan that highlights mutual benefits and shared wins.", score: 100 },
+                                { text: "Inform them of the changes and expect them to adapt their own team's workflow.", score: 30 },
+                                { text: "Schedule a long meeting to discuss the issue without a clear agenda.", score: 50 }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "Process Improvement Implementation",
+                    situation: "Implement process improvements affecting multiple stakeholders.",
+                    stakeholders: [
+                        { 
+                            name: "Implementation Team", 
+                            needs: "Specific roles, timelines, and support resources.",
+                            choices: [
+                                { text: "Provide a detailed project plan with clear roles, timelines, and dedicated support channels.", score: 100 },
+                                { text: "Give them the high-level goal and ask them to figure out the details on their own.", score: 40 },
+                                { text: "Set an aggressive deadline without confirming resource availability.", score: 20 }
+                            ]
+                        },
+                        { 
+                            name: "Affected Departments", 
+                            needs: "Coordination requirements and benefit understanding.",
+                            choices: [
+                                { text: "Explain how the new process will benefit them directly and provide clear guidance on new coordination points.", score: 100 },
+                                { text: "Announce the change and provide a link to a dense, technical manual.", score: 30 },
+                                { text: "Focus only on what you need from them to make the project a success.", score: 50 }
+                            ]
+                        },
+                        { 
+                            name: "Organizational Leadership", 
+                            needs: "Strategic value and change management approach.",
+                            choices: [
+                                { text: "Present the strategic value, key metrics for success, and a clear change management plan.", score: 100 },
+                                { text: "Focus on the technical details of the process improvement.", score: 60 },
+                                { text: "Simply state that the project is underway and on schedule.", score: 40 }
+                            ]
+                        }
+                    ]
+                }
+            ];
+
+            function renderScenario(scenarioId) {
+                currentScenario = scenarios[scenarioId];
+                currentStakeholderIndex = 0;
+                totalScore = 0;
+                userChoices = [];
+                
+                scenarioContainer.innerHTML = `
+                    <div class="phase-header">
+                        <h3 class="phase-title">${currentScenario.title}</h3>
+                        <p class="phase-description">${currentScenario.situation}</p>
+                    </div>
+                    <div class="progress-bar-container"><div class="progress-bar"></div></div>
+                    <div id="stakeholder-card-container"></div>
+                `;
+                
+                renderStakeholderCard();
+            }
+
+            function renderStakeholderCard() {
+                const stakeholder = currentScenario.stakeholders[currentStakeholderIndex];
+                const container = document.getElementById('stakeholder-card-container');
+
+                let choicesHTML = '';
+                stakeholder.choices.forEach((choice, index) => {
+                    choicesHTML += `<div class="choice-option" data-score="${choice.score}" data-index="${index}"><p>${choice.text}</p></div>`;
+                });
+
+                container.innerHTML = `
+                    <div class="stakeholder-focus-card">
+                        <div class="stakeholder-info">
+                            <h3>Communicating with: ${stakeholder.name}</h3>
+                            <p>Their primary need is: ${stakeholder.needs}</p>
+                        </div>
+                        <div class="choices">${choicesHTML}</div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.choice-option').forEach(btn => {
+                    btn.addEventListener('click', handleChoiceSelection);
+                });
+            }
+
+            function handleChoiceSelection(event) {
+                const selected = event.currentTarget;
+                const score = parseInt(selected.dataset.score);
+                const choiceIndex = parseInt(selected.dataset.index);
+                totalScore += score;
+                userChoices.push(currentScenario.stakeholders[currentStakeholderIndex].choices[choiceIndex].text);
+
+                // Provide visual feedback
+                document.querySelectorAll('.choice-option').forEach(btn => {
+                    btn.classList.add('disabled');
+                    if (parseInt(btn.dataset.score) === 100) {
+                        btn.classList.add('correct');
+                    } else if (btn !== selected) {
+                        btn.style.opacity = '0.5';
+                    }
+                });
+                if (score < 100) {
+                    selected.classList.add('incorrect');
+                }
+
+                // Move to next step
+                setTimeout(() => {
+                    currentStakeholderIndex++;
+                    const progress = (currentStakeholderIndex / currentScenario.stakeholders.length) * 100;
+                    document.querySelector('.progress-bar').style.width = `${progress}%`;
+
+                    if (currentStakeholderIndex < currentScenario.stakeholders.length) {
+                        renderStakeholderCard();
+                    } else {
+                        showResults();
+                    }
+                }, 2000);
+            }
+
+            function showResults() {
+                scenarioContainer.classList.remove('active');
+                resultsContainer.classList.add('active');
+                
+                const finalScore = Math.round(totalScore / currentScenario.stakeholders.length);
+                const finalScoreEl = document.getElementById('final-score-value');
+                const finalFeedbackEl = document.getElementById('final-feedback');
+                const finalTitleEl = document.getElementById('final-title');
+
+                finalScoreEl.textContent = `${finalScore} / 100`;
+                
+                if (finalScore >= 85) {
+                    finalTitleEl.textContent = "Excellent!";
+                    finalScoreEl.style.color = 'var(--success-color)';
+                } else if (finalScore >= 65) {
+                    finalTitleEl.textContent = "Solid Performance!";
+                     finalScoreEl.style.color = '#f1c40f';
+                } else {
+                    finalTitleEl.textContent = "Room for Improvement";
+                    finalScoreEl.style.color = 'var(--error-color)';
+                }
+
+                let debriefHTML = `<h4 style="margin-top: 10px; color: var(--accent-color); text-align: center;">Review of Optimal Choices:</h4><ul style="list-style: none; padding: 0; text-align: left;">`;
+
+                currentScenario.stakeholders.forEach((stakeholder, index) => {
+                    const correctChoice = stakeholder.choices.find(c => c.score === 100);
+                    const userChoice = userChoices[index];
+                    const isCorrect = userChoice === correctChoice.text;
+
+                    debriefHTML += `
+                        <li style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 10px;">
+                            <strong>For ${stakeholder.name}:</strong><br/>
+                            <span style="color: ${isCorrect ? 'var(--success-color)' : 'var(--error-color)'};">
+                                Your Choice: "${userChoice}" ${isCorrect ? '✓' : '✗'}
+                            </span><br/>
+                            ${!isCorrect ? `<span style="color: var(--success-color);">Optimal Choice: "${correctChoice.text}"</span>` : ''}
+                        </li>
+                    `;
+                });
+                debriefHTML += `</ul>`;
+                finalFeedbackEl.innerHTML = debriefHTML;
+            }
+
+            function startScenario(scenarioId) {
+                introContainer.classList.remove('active');
+                resultsContainer.classList.remove('active');
+                scenarioContainer.classList.add('active');
+                renderScenario(scenarioId);
+            }
+            
+            function showIntro() {
+                const grid = introContainer.querySelector('.scenario-selection-grid');
+                grid.innerHTML = '';
+                scenarios.forEach((scenario, index) => {
+                    grid.innerHTML += `<div class="scenario-card" data-scenario-id="${index}"><h3>${scenario.title}</h3></div>`;
+                });
+                 document.querySelectorAll('.scenario-card').forEach(card => {
+                    card.addEventListener('click', (e) => startScenario(parseInt(e.currentTarget.dataset.scenarioId)));
+                });
+            }
+
+            document.getElementById('backToMenuBtn').addEventListener('click', () => {
+                 resultsContainer.classList.remove('active');
+                 introContainer.classList.add('active');
+            });
+            
+            showIntro();
+        });
+    </script>
+</body>
+</html>
